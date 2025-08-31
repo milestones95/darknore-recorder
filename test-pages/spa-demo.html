@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA Demo - Recorder Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .nav button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .nav button:hover {
+            background: #2563eb;
+        }
+        
+        .nav button.active {
+            background: #1e40af;
+        }
+        
+        .page {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            background: #10b981;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #059669;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .product-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .product-card.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .profile-section {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Recorder SDK -->
+            <script src="http://localhost:3002/sdk/recorder.js" data-project-id="project_1756612360400" data-dev-mode></script>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ Demo E-commerce SPA</h1>
+            <p>This is a sample single-page application for testing the Recorder SDK</p>
+            
+            <div class="nav">
+                <button class="active" onclick="showPage('home')" data-test-id="home-tab">Home</button>
+                <button onclick="showPage('products')" data-test-id="products-tab">Products</button>
+                <button onclick="showPage('cart')" data-test-id="cart-tab">Cart (<span id="cart-count">0</span>)</button>
+                <button onclick="showPage('profile')" data-test-id="profile-tab">Profile</button>
+                <button onclick="showPage('contact')" data-test-id="contact-tab">Contact</button>
+            </div>
+        </div>
+        
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <h2>Welcome to Our Store!</h2>
+            <p>This demo showcases various user interactions that can be recorded and converted to Playwright tests.</p>
+            
+            <div style="margin: 2rem 0;">
+                <h3>Quick Actions</h3>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button onclick="showPage('products')" data-test-id="browse-products">Browse Products</button>
+                    <button onclick="showPage('profile')" data-test-id="view-profile">View Profile</button>
+                    <button onclick="addRandomProduct()" data-test-id="quick-add">Quick Add Item</button>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h3>Featured Items</h3>
+                <div class="product-grid">
+                    <div class="product-card" onclick="addToCart('laptop', 999)" data-test-id="featured-laptop">
+                        <h4>💻 Gaming Laptop</h4>
+                        <p>$999</p>
+                    </div>
+                    <div class="product-card" onclick="addToCart('phone', 699)" data-test-id="featured-phone">
+                        <h4>📱 Smartphone</h4>
+                        <p>$699</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products Page -->
+        <div id="products-page" class="page">
+            <h2>Our Products</h2>
+            
+            <div style="margin: 1rem 0;">
+                <label>Category:</label>
+                <select id="category-filter" onchange="filterProducts()" data-test-id="category-filter">
+                    <option value="all">All Categories</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="clothing">Clothing</option>
+                    <option value="books">Books</option>
+                </select>
+            </div>
+            
+            <div class="product-grid">
+                <div class="product-card" data-category="electronics">
+                    <h4>💻 Gaming Laptop</h4>
+                    <p>High-performance laptop for gaming</p>
+                    <p><strong>$999</strong></p>
+                    <button onclick="addToCart('laptop', 999)" data-test-id="add-laptop">Add to Cart</button>
+                </div>
+                
+                <div class="product-card" data-category="electronics">
+                    <h4>📱 Smartphone</h4>
+                    <p>Latest model with advanced features</p>
+                    <p><strong>$699</strong></p>
+                    <button onclick="addToCart('phone', 699)" data-test-id="add-phone">Add to Cart</button>
+                </div>
+                
+                <div class="product-card" data-category="electronics">
+                    <h4>🎧 Headphones</h4>
+                    <p>Wireless noise-canceling headphones</p>
+                    <p><strong>$199</strong></p>
+                    <button onclick="addToCart('headphones', 199)" data-test-id="add-headphones">Add to Cart</button>
+                </div>
+                
+                <div class="product-card" data-category="clothing">
+                    <h4>👕 T-Shirt</h4>
+                    <p>Comfortable cotton t-shirt</p>
+                    <p><strong>$29</strong></p>
+                    <button onclick="addToCart('tshirt', 29)" data-test-id="add-tshirt">Add to Cart</button>
+                </div>
+                
+                <div class="product-card" data-category="books">
+                    <h4>📚 Programming Book</h4>
+                    <p>Learn web development</p>
+                    <p><strong>$45</strong></p>
+                    <button onclick="addToCart('book', 45)" data-test-id="add-book">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cart Page -->
+        <div id="cart-page" class="page">
+            <h2>Shopping Cart</h2>
+            <div id="cart-items"></div>
+            <div style="margin-top: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Total: $<span id="cart-total">0</span></h3>
+                    <div>
+                        <button onclick="clearCart()" data-test-id="clear-cart" style="background: #ef4444; margin-right: 1rem;">Clear Cart</button>
+                        <button onclick="checkout()" data-test-id="checkout-btn">Proceed to Checkout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Page -->
+        <div id="profile-page" class="page">
+            <h2>User Profile</h2>
+            
+            <form onsubmit="saveProfile(event)" data-test-id="profile-form">
+                <div class="form-group">
+                    <label for="firstName">First Name:</label>
+                    <input type="text" id="firstName" data-test-id="first-name" value="John">
+                </div>
+                
+                <div class="form-group">
+                    <label for="lastName">Last Name:</label>
+                    <input type="text" id="lastName" data-test-id="last-name" value="Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" data-test-id="email" value="john.doe@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">Age:</label>
+                    <select id="age" data-test-id="age-select">
+                        <option value="">Select Age</option>
+                        <option value="18-25">18-25</option>
+                        <option value="26-35">26-35</option>
+                        <option value="36-50">36-50</option>
+                        <option value="51+">51+</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bio">Bio:</label>
+                    <textarea id="bio" rows="4" data-test-id="bio-textarea" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="newsletter" data-test-id="newsletter-checkbox"> 
+                        Subscribe to newsletter
+                    </label>
+                </div>
+                
+                <button type="submit" data-test-id="save-profile">Save Profile</button>
+            </form>
+        </div>
+        
+        <!-- Contact Page -->
+        <div id="contact-page" class="page">
+            <h2>Contact Us</h2>
+            
+            <form onsubmit="sendMessage(event)" data-test-id="contact-form">
+                <div class="form-group">
+                    <label for="contactName">Name:</label>
+                    <input type="text" id="contactName" required data-test-id="contact-name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactEmail">Email:</label>
+                    <input type="email" id="contactEmail" required data-test-id="contact-email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Subject:</label>
+                    <select id="subject" data-test-id="subject-select">
+                        <option value="">Select a subject</option>
+                        <option value="support">Technical Support</option>
+                        <option value="billing">Billing Question</option>
+                        <option value="feedback">Feedback</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message:</label>
+                    <textarea id="message" rows="5" required data-test-id="message-textarea"></textarea>
+                </div>
+                
+                <button type="submit" data-test-id="send-message">Send Message</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // Application state
+        let cart = [];
+        let currentPage = 'home';
+        
+        // Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId + '-page').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update URL for SPA behavior
+            history.pushState({ page: pageId }, '', `#${pageId}`);
+            currentPage = pageId;
+            
+            // Update cart display if on cart page
+            if (pageId === 'cart') {
+                updateCartDisplay();
+            }
+        }
+        
+        // Cart functionality
+        function addToCart(product, price) {
+            cart.push({ name: product, price: price });
+            updateCartCount();
+            showNotification(`Added ${product} to cart!`);
+        }
+        
+        function addRandomProduct() {
+            const products = [
+                { name: 'Mystery Box', price: 99 },
+                { name: 'Special Deal', price: 149 },
+                { name: 'Limited Edition', price: 199 }
+            ];
+            const randomProduct = products[Math.floor(Math.random() * products.length)];
+            addToCart(randomProduct.name, randomProduct.price);
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            updateCartDisplay();
+            showNotification('Item removed from cart');
+        }
+        
+        function clearCart() {
+            cart = [];
+            updateCartCount();
+            updateCartDisplay();
+            showNotification('Cart cleared');
+        }
+        
+        function updateCartCount() {
+            document.getElementById('cart-count').textContent = cart.length;
+        }
+        
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p>Your cart is empty</p>';
+                cartTotal.textContent = '0';
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cartTotal.textContent = total;
+            
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <span>${item.name} - $${item.price}</span>
+                    <button onclick="removeFromCart(${index})" data-test-id="remove-item-${index}">Remove</button>
+                </div>
+            `).join('');
+        }
+        
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!');
+                return;
+            }
+            
+            showNotification('Checkout completed! Thank you for your order.');
+            cart = [];
+            updateCartCount();
+            updateCartDisplay();
+        }
+        
+        // Product filtering
+        function filterProducts() {
+            const category = document.getElementById('category-filter').value;
+            const products = document.querySelectorAll('.product-card');
+            
+            products.forEach(product => {
+                if (category === 'all' || product.dataset.category === category) {
+                    product.style.display = 'block';
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+            
+            showNotification(`Filtered by: ${category}`);
+        }
+        
+        // Form handlers
+        function saveProfile(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const firstName = formData.get('firstName') || document.getElementById('firstName').value;
+            const lastName = formData.get('lastName') || document.getElementById('lastName').value;
+            
+            showNotification(`Profile saved for ${firstName} ${lastName}!`);
+        }
+        
+        function sendMessage(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contactName').value;
+            const subject = document.getElementById('subject').value;
+            
+            showNotification(`Message sent! We'll respond soon, ${name}.`);
+            
+            // Reset form
+            event.target.reset();
+        }
+        
+        // Notification system
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Handle browser navigation
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.page) {
+                showPageWithoutHistory(event.state.page);
+            }
+        });
+        
+        function showPageWithoutHistory(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId + '-page').classList.add('active');
+            document.querySelector(`[onclick="showPage('${pageId}')"]`).classList.add('active');
+            
+            currentPage = pageId;
+            
+            if (pageId === 'cart') {
+                updateCartDisplay();
+            }
+        }
+        
+        // Initialize
+        updateCartCount();
+        
+        // Set initial state for browser history
+        history.replaceState({ page: 'home' }, '', '#home');
+    </script>
+</body>
+</html>

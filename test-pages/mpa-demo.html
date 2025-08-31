@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPA Demo - Recorder Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .nav a {
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            border-radius: 4px;
+            background: #3b82f6;
+            color: white;
+            transition: background 0.2s;
+        }
+        
+        .nav a:hover {
+            background: #2563eb;
+        }
+        
+        .nav a.active {
+            background: #1e40af;
+        }
+        
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            background: #10b981;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+            margin-right: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        button:hover {
+            background: #059669;
+        }
+        
+        .secondary {
+            background: #6b7280;
+        }
+        
+        .secondary:hover {
+            background: #4b5563;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .feature {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .demo-section {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+        
+        .interactive-demo {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .color-picker {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .slider-demo {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        #demo-output {
+            background: #1e293b;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: monospace;
+            margin-top: 1rem;
+            min-height: 100px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        
+        .tab:hover:not(.active) {
+            color: #374151;
+            background: #f9fafb;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Recorder SDK -->
+            <script src="http://localhost:3002/sdk/recorder.js" data-project-id="project_1756612360400"></script>
+
+    
+    <div class="container">
+        <div class="header">
+            <h1>📝 Multi-Page App Demo</h1>
+            <p>Traditional multi-page application for testing the Recorder SDK</p>
+            
+            <div class="nav">
+                <a href="#home" class="active" data-test-id="home-nav">Home</a>
+                <a href="#about" data-test-id="about-nav">About</a>
+                <a href="#contact" data-test-id="contact-nav">Contact</a>
+                <a href="#demo" data-test-id="demo-nav">Interactive Demo</a>
+            </div>
+        </div>
+        
+        <div id="home" class="content">
+            <h2>Welcome to Our Demo Site</h2>
+            <p>This multi-page application demonstrates various user interactions that can be captured and converted into Playwright tests.</p>
+            
+            <!-- Login Form -->
+            <div class="login-form">
+                <h3>Login to Continue</h3>
+                <form onsubmit="handleLogin(event)" data-test-id="login-form">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" data-test-id="username" placeholder="Enter your username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" data-test-id="password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" data-test-id="remember-me"> Remember me
+                        </label>
+                    </div>
+                    
+                    <button type="submit" data-test-id="login-btn">Login</button>
+                    <button type="button" class="secondary" onclick="demoLogin()" data-test-id="demo-login">Demo Login</button>
+                </form>
+            </div>
+            
+            <!-- Feature Grid -->
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>🎯 Smart Recording</h3>
+                    <p>Automatically captures user interactions with intelligent selector generation</p>
+                    <button onclick="showFeatureDemo('recording')" data-test-id="feature-recording">Learn More</button>
+                </div>
+                
+                <div class="feature">
+                    <h3>🤖 Test Generation</h3>
+                    <p>Converts recorded sessions into executable Playwright tests</p>
+                    <button onclick="showFeatureDemo('generation')" data-test-id="feature-generation">Learn More</button>
+                </div>
+                
+                <div class="feature">
+                    <h3>📊 Analytics</h3>
+                    <p>Track user behavior and test coverage metrics</p>
+                    <button onclick="showFeatureDemo('analytics')" data-test-id="feature-analytics">Learn More</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="about" class="content" style="display: none;">
+            <h2>About Our Recorder SDK</h2>
+            <p>Our SaaS Recorder SDK enables developers to automatically generate end-to-end tests from real user interactions.</p>
+            
+            <div class="demo-section">
+                <h3>Key Features</h3>
+                <ul style="margin: 1rem 0; line-height: 2;">
+                    <li>✅ One-line integration via script tag</li>
+                    <li>✅ Automatic event capture (clicks, inputs, navigation)</li>
+                    <li>✅ Privacy-first design with configurable masking</li>
+                    <li>✅ Background-friendly delivery using sendBeacon API</li>
+                    <li>✅ Playwright test generation with resilient selectors</li>
+                    <li>✅ Video recording and screenshot capture</li>
+                    <li>✅ Trace file generation for debugging</li>
+                </ul>
+                
+                <button onclick="startDemo()" data-test-id="start-demo">Start Recording Demo</button>
+                <button onclick="stopDemo()" class="secondary" data-test-id="stop-demo">Stop Demo</button>
+            </div>
+            
+            <!-- Progress Demo -->
+            <div class="demo-section">
+                <h3>Progress Tracking</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <button onclick="updateProgress(25)" data-test-id="progress-25">25%</button>
+                    <button onclick="updateProgress(50)" data-test-id="progress-50">50%</button>
+                    <button onclick="updateProgress(75)" data-test-id="progress-75">75%</button>
+                    <button onclick="updateProgress(100)" data-test-id="progress-100">100%</button>
+                    <button onclick="updateProgress(0)" class="secondary" data-test-id="progress-reset">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="contact" class="content" style="display: none;">
+            <h2>Contact Us</h2>
+            <p>Get in touch with our team for support, questions, or feedback.</p>
+            
+            <form onsubmit="handleContactForm(event)" data-test-id="contact-form">
+                <div class="form-group">
+                    <label for="contactName">Full Name:</label>
+                    <input type="text" id="contactName" data-test-id="contact-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactEmail">Email Address:</label>
+                    <input type="email" id="contactEmail" data-test-id="contact-email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="company">Company:</label>
+                    <input type="text" id="company" data-test-id="company">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactType">Contact Type:</label>
+                    <select id="contactType" data-test-id="contact-type" required>
+                        <option value="">Select...</option>
+                        <option value="sales">Sales Inquiry</option>
+                        <option value="support">Technical Support</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="feedback">Feedback</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Priority:</label>
+                    <select id="priority" data-test-id="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactMessage">Message:</label>
+                    <textarea id="contactMessage" rows="5" data-test-id="contact-message" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" data-test-id="subscribe-updates"> 
+                        Subscribe to product updates
+                    </label>
+                </div>
+                
+                <button type="submit" data-test-id="submit-contact">Send Message</button>
+                <button type="button" onclick="clearForm()" class="secondary" data-test-id="clear-form">Clear Form</button>
+            </form>
+        </div>
+        
+        <div id="demo" class="content" style="display: none;">
+            <h2>Interactive Demo</h2>
+            <p>Try out various interactive elements to see how they're captured by our recording system.</p>
+            
+            <!-- Tabs Demo -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('basics')" data-test-id="basics-tab">Basics</button>
+                <button class="tab" onclick="showTab('advanced')" data-test-id="advanced-tab">Advanced</button>
+                <button class="tab" onclick="showTab('results')" data-test-id="results-tab">Results</button>
+            </div>
+            
+            <div id="basics" class="tab-content active">
+                <h3>Basic Interactions</h3>
+                
+                <div class="interactive-demo">
+                    <input type="color" class="color-picker" id="colorPicker" data-test-id="color-picker" onchange="updateDemo()">
+                    
+                    <div class="slider-demo">
+                        <label>Size: <span id="sizeValue">50</span>%</label>
+                        <input type="range" id="sizeSlider" min="10" max="100" value="50" data-test-id="size-slider" oninput="updateDemo()">
+                    </div>
+                    
+                    <select id="shape" data-test-id="shape-select" onchange="updateDemo()">
+                        <option value="circle">Circle</option>
+                        <option value="square">Square</option>
+                        <option value="triangle">Triangle</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin: 2rem 0;">
+                    <button onclick="animateDemo()" data-test-id="animate-btn">Animate</button>
+                    <button onclick="randomizeDemo()" data-test-id="randomize-btn">Randomize</button>
+                    <button onclick="resetDemo()" class="secondary" data-test-id="reset-demo">Reset</button>
+                </div>
+            </div>
+            
+            <div id="advanced" class="tab-content">
+                <h3>Advanced Features</h3>
+                
+                <div class="form-group">
+                    <label for="multiSelect">Multi-select Options:</label>
+                    <select id="multiSelect" multiple data-test-id="multi-select" onchange="updateDemo()">
+                        <option value="feature1">Feature 1</option>
+                        <option value="feature2">Feature 2</option>
+                        <option value="feature3">Feature 3</option>
+                        <option value="feature4">Feature 4</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Radio Group:</label>
+                    <div>
+                        <label><input type="radio" name="theme" value="light" data-test-id="theme-light" onchange="updateDemo()"> Light</label>
+                        <label><input type="radio" name="theme" value="dark" data-test-id="theme-dark" onchange="updateDemo()"> Dark</label>
+                        <label><input type="radio" name="theme" value="auto" data-test-id="theme-auto" onchange="updateDemo()" checked> Auto</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dateInput">Date:</label>
+                    <input type="date" id="dateInput" data-test-id="date-input" onchange="updateDemo()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeInput">Time:</label>
+                    <input type="time" id="timeInput" data-test-id="time-input" onchange="updateDemo()">
+                </div>
+            </div>
+            
+            <div id="results" class="tab-content">
+                <h3>Demo Output</h3>
+                <div id="demo-output">
+                    Interact with the elements above to see the captured data here...
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <button onclick="exportDemoData()" data-test-id="export-data">Export Data</button>
+                    <button onclick="clearOutput()" class="secondary" data-test-id="clear-output">Clear Output</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // Demo state
+        let demoData = {
+            color: '#3b82f6',
+            size: 50,
+            shape: 'circle',
+            features: [],
+            theme: 'auto',
+            date: '',
+            time: ''
+        };
+        
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all content sections
+            document.querySelectorAll('.content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).style.display = 'block';
+            
+            // Update nav active state
+            document.querySelectorAll('.nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+        }
+        
+        // Hash navigation
+        function handleHashChange() {
+            const hash = window.location.hash.substring(1) || 'home';
+            const section = document.getElementById(hash);
+            
+            if (section) {
+                // Hide all content sections
+                document.querySelectorAll('.content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                
+                // Show target section
+                section.style.display = 'block';
+                
+                // Update nav
+                document.querySelectorAll('.nav a').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${hash}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        }
+        
+        // Navigation event listeners
+        document.querySelectorAll('.nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                window.location.hash = targetId;
+            });
+        });
+        
+        window.addEventListener('hashchange', handleHashChange);
+        
+        // Form handlers
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            showNotification(`Welcome back, ${username}!`);
+        }
+        
+        function demoLogin() {
+            document.getElementById('username').value = 'demo_user';
+            document.getElementById('password').value = 'demo_password';
+            showNotification('Demo credentials filled');
+        }
+        
+        function handleContactForm(event) {
+            event.preventDefault();
+            const name = document.getElementById('contactName').value;
+            const type = document.getElementById('contactType').value;
+            showNotification(`Thank you ${name}! Your ${type} inquiry has been submitted.`);
+        }
+        
+        function clearForm() {
+            document.getElementById('contact-form').reset();
+            showNotification('Form cleared');
+        }
+        
+        // Demo functions
+        function showFeatureDemo(feature) {
+            showNotification(`Opening ${feature} demo...`);
+            // Simulate navigation to demo
+            setTimeout(() => {
+                window.location.hash = 'demo';
+            }, 1000);
+        }
+        
+        function startDemo() {
+            showNotification('Recording demo started');
+        }
+        
+        function stopDemo() {
+            showNotification('Recording demo stopped');
+        }
+        
+        function updateProgress(value) {
+            document.getElementById('progress-fill').style.width = value + '%';
+            showNotification(`Progress updated to ${value}%`);
+        }
+        
+        // Tab functionality
+        function showTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Interactive demo functions
+        function updateDemo() {
+            // Update demo data
+            demoData.color = document.getElementById('colorPicker')?.value || demoData.color;
+            demoData.size = document.getElementById('sizeSlider')?.value || demoData.size;
+            demoData.shape = document.getElementById('shape')?.value || demoData.shape;
+            demoData.date = document.getElementById('dateInput')?.value || demoData.date;
+            demoData.time = document.getElementById('timeInput')?.value || demoData.time;
+            
+            // Update size display
+            const sizeValue = document.getElementById('sizeValue');
+            if (sizeValue) sizeValue.textContent = demoData.size;
+            
+            // Get multi-select values
+            const multiSelect = document.getElementById('multiSelect');
+            if (multiSelect) {
+                demoData.features = Array.from(multiSelect.selectedOptions).map(option => option.value);
+            }
+            
+            // Get radio value
+            const checkedRadio = document.querySelector('input[name="theme"]:checked');
+            if (checkedRadio) {
+                demoData.theme = checkedRadio.value;
+            }
+            
+            // Update output
+            const output = document.getElementById('demo-output');
+            if (output) {
+                output.textContent = JSON.stringify(demoData, null, 2);
+            }
+        }
+        
+        function animateDemo() {
+            showNotification('Animation triggered');
+            // Simulate animation
+            const slider = document.getElementById('sizeSlider');
+            if (slider) {
+                let currentValue = parseInt(slider.value);
+                const targetValue = currentValue > 50 ? 20 : 80;
+                const step = currentValue < targetValue ? 2 : -2;
+                
+                const animate = () => {
+                    currentValue += step;
+                    slider.value = currentValue;
+                    updateDemo();
+                    
+                    if ((step > 0 && currentValue < targetValue) || (step < 0 && currentValue > targetValue)) {
+                        setTimeout(animate, 50);
+                    }
+                };
+                
+                animate();
+            }
+        }
+        
+        function randomizeDemo() {
+            const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
+            const shapes = ['circle', 'square', 'triangle'];
+            
+            document.getElementById('colorPicker').value = colors[Math.floor(Math.random() * colors.length)];
+            document.getElementById('sizeSlider').value = Math.floor(Math.random() * 90) + 10;
+            document.getElementById('shape').value = shapes[Math.floor(Math.random() * shapes.length)];
+            
+            updateDemo();
+            showNotification('Demo randomized');
+        }
+        
+        function resetDemo() {
+            document.getElementById('colorPicker').value = '#3b82f6';
+            document.getElementById('sizeSlider').value = '50';
+            document.getElementById('shape').value = 'circle';
+            document.getElementById('demo-output').textContent = 'Demo reset to defaults';
+            showNotification('Demo reset');
+        }
+        
+        function exportDemoData() {
+            const data = JSON.stringify(demoData, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'demo-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Demo data exported');
+        }
+        
+        function clearOutput() {
+            document.getElementById('demo-output').textContent = 'Output cleared';
+            showNotification('Output cleared');
+        }
+        
+        // Notification function
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize
+        handleHashChange();
+        updateDemo();
+    </script>
+</body>
+</html>

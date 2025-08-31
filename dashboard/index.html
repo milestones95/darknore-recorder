@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recorder SDK Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        
+        .nav button {
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: #64748b;
+        }
+        
+        .nav button.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .nav button:hover:not(.active) {
+            background: #f1f5f9;
+        }
+        
+        .main {
+            max-width: 7xl;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .table th {
+            font-weight: 600;
+            color: #374151;
+            background: #f8fafc;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.875rem;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgb(59 130 246 / 0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+        
+        .event-timeline {
+            margin: 1rem 0;
+        }
+        
+        .event {
+            padding: 0.75rem;
+            border-left: 3px solid #e2e8f0;
+            margin-bottom: 0.5rem;
+            background: #f8fafc;
+        }
+        
+        .event-click { border-left-color: #3b82f6; }
+        .event-input { border-left-color: #10b981; }
+        .event-select { border-left-color: #f59e0b; }
+        .event-navigation { border-left-color: #8b5cf6; }
+        
+        .event-type {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+        
+        .event-details {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        .artifacts {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+        
+        .error {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hidden { display: none !important; }
+        
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 Recorder SDK Dashboard</h1>
+        <div class="nav">
+            <button class="active" onclick="showSection('overview')">Overview</button>
+            <button onclick="showSection('projects')">Projects</button>
+            <button onclick="showSection('sessions')">Sessions</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Overview Section -->
+        <div id="overview-section">
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-label">Total Projects</div>
+                    <div class="stat-value" id="total-projects">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total Sessions</div>
+                    <div class="stat-value" id="total-sessions">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total Events</div>
+                    <div class="stat-value" id="total-events">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Recent Activity</div>
+                    <div class="stat-value" id="recent-activity">-</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Sessions</h2>
+                <div id="recent-sessions-list"></div>
+            </div>
+
+            <div class="card">
+                <h2>Quick Start</h2>
+                <p>Add this script tag to your website to start recording user interactions:</p>
+                <div class="code-block" id="integration-code">
+                    &lt;script src="http://localhost:3002/sdk/recorder.js" data-project-id="demo-project"&gt;&lt;/script&gt;
+                </div>
+                <p style="margin-top: 1rem; color: #64748b;">
+                    For production use, create a new project and use your specific project ID.
+                </p>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div id="projects-section" class="hidden">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Projects</h2>
+                <button class="btn btn-primary" onclick="showCreateProject()">Create Project</button>
+            </div>
+
+            <div class="card">
+                <div id="projects-list"></div>
+            </div>
+        </div>
+
+        <!-- Sessions Section -->
+        <div id="sessions-section" class="hidden">
+            <div class="card">
+                <h2>Recording Sessions</h2>
+                <div style="margin-bottom: 1rem;">
+                    <select id="project-filter" class="form-input" style="width: auto; display: inline-block;">
+                        <option value="">All Projects</option>
+                    </select>
+                </div>
+                <div id="sessions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Detail Modal -->
+    <div id="session-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+                <h2>Session Details</h2>
+                <button onclick="closeSessionModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div id="session-info"></div>
+            
+            <div style="margin: 1.5rem 0;">
+                <h3>Actions</h3>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <button class="btn btn-primary btn-small" onclick="generateTest()">📄 Download Test</button>
+                    <button class="btn btn-primary btn-small" onclick="runTest()">🎬 Generate Video & Screenshots</button>
+                </div>
+            </div>
+            
+            <div id="session-artifacts"></div>
+            
+            <div>
+                <h3>Event Timeline</h3>
+                <div id="session-events" class="event-timeline"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div id="create-project-modal" class="modal">
+        <div class="modal-content">
+            <h2>Create New Project</h2>
+            <form id="create-project-form">
+                <div class="form-group">
+                    <label class="form-label">Project Name</label>
+                    <input type="text" class="form-input" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Allowed Origins (optional)</label>
+                    <input type="text" class="form-input" name="allowedOrigins" placeholder="https://example.com, https://*.example.com">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateProject()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentSession = null;
+
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Update nav
+            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Load data
+            if (section === 'overview') loadOverview();
+            if (section === 'projects') loadProjects();
+            if (section === 'sessions') loadSessions();
+        }
+
+        // Load overview data
+        async function loadOverview() {
+            try {
+                const [projects, sessions] = await Promise.all([
+                    fetch(`${API_BASE}/projects`).then(r => r.json()),
+                    fetch(`${API_BASE}/sessions?limit=5`).then(r => r.json())
+                ]);
+
+                const totalEvents = projects.reduce((sum, p) => sum + (p.stats?.events || 0), 0);
+                
+                document.getElementById('total-projects').textContent = projects.length;
+                document.getElementById('total-sessions').textContent = sessions.length;
+                document.getElementById('total-events').textContent = totalEvents;
+                document.getElementById('recent-activity').textContent = sessions.length > 0 ? 'Active' : 'None';
+
+                // Show recent sessions
+                const recentSessionsList = document.getElementById('recent-sessions-list');
+                if (sessions.length === 0) {
+                    recentSessionsList.innerHTML = '<p style="color: #64748b;">No sessions recorded yet.</p>';
+                } else {
+                    recentSessionsList.innerHTML = sessions.map(session => `
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                            <div>
+                                <strong>${session.project_name || 'Unknown Project'}</strong>
+                                <div style="font-size: 0.875rem; color: #64748b;">
+                                    ${new Date(session.created_at).toLocaleDateString()} - ${session.base_url}
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-small" onclick="viewSession('${session.id}')">View</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load overview:', error);
+            }
+        }
+
+        // Load projects
+        async function loadProjects() {
+            try {
+                const projects = await fetch(`${API_BASE}/projects`).then(r => r.json());
+                
+                const projectsList = document.getElementById('projects-list');
+                if (projects.length === 0) {
+                    projectsList.innerHTML = '<p>No projects created yet.</p>';
+                } else {
+                    projectsList.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Project ID</th>
+                                    <th>API Key</th>
+                                    <th>Sessions</th>
+                                    <th>Events</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${projects.map(project => `
+                                    <tr>
+                                        <td><strong>${project.name}</strong></td>
+                                        <td><code>${project.id}</code></td>
+                                        <td><code>${project.api_key}</code></td>
+                                        <td>${project.stats?.sessions || 0}</td>
+                                        <td>${project.stats?.events || 0}</td>
+                                        <td>${new Date(project.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+
+                // Update project filter
+                const projectFilter = document.getElementById('project-filter');
+                projectFilter.innerHTML = '<option value="">All Projects</option>' +
+                    projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+            }
+        }
+
+        // Load sessions
+        async function loadSessions() {
+            try {
+                const projectId = document.getElementById('project-filter').value;
+                const url = projectId ? `${API_BASE}/sessions?project_id=${projectId}` : `${API_BASE}/sessions`;
+                const sessions = await fetch(url).then(r => r.json());
+                
+                const sessionsList = document.getElementById('sessions-list');
+                if (sessions.length === 0) {
+                    sessionsList.innerHTML = '<p>No sessions found.</p>';
+                } else {
+                    sessionsList.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Session</th>
+                                    <th>Project</th>
+                                    <th>URL</th>
+                                    <th>Duration</th>
+                                    <th>Recorded</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sessions.map(session => {
+                                    const duration = session.end_time 
+                                        ? Math.round((new Date(session.end_time) - new Date(session.start_time)) / 1000)
+                                        : 'Active';
+                                    
+                                    return `
+                                        <tr>
+                                            <td><code>${session.id.substring(0, 12)}...</code></td>
+                                            <td>${session.project_name || 'Unknown'}</td>
+                                            <td>${session.base_url}</td>
+                                            <td>${duration}${typeof duration === 'number' ? 's' : ''}</td>
+                                            <td>${new Date(session.created_at).toLocaleString()}</td>
+                                            <td>
+                                                <button class="btn btn-secondary btn-small" onclick="viewSession('${session.id}')">
+                                                    View Details
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load sessions:', error);
+            }
+        }
+
+        // View session details
+        async function viewSession(sessionId) {
+            try {
+                currentSession = sessionId;
+                const session = await fetch(`${API_BASE}/sessions/${sessionId}`).then(r => r.json());
+                
+                // Show session info
+                const duration = session.end_time 
+                    ? Math.round((new Date(session.end_time) - new Date(session.start_time)) / 1000)
+                    : 'Still active';
+
+                document.getElementById('session-info').innerHTML = `
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Session:</strong> ${session.id}<br>
+                        <strong>URL:</strong> ${session.base_url}<br>
+                        <strong>Duration:</strong> ${duration}${typeof duration === 'number' ? ' seconds' : ''}<br>
+                        <strong>Events:</strong> ${session.events.length}<br>
+                        <strong>User Agent:</strong> ${session.user_agent}<br>
+                    </div>
+                `;
+
+                // Show artifacts
+                document.getElementById('session-artifacts').innerHTML = `
+                    <h3>Generated Artifacts</h3>
+                    <div class="artifacts">
+                        ${session.artifacts.length === 0 ? '<p style="color: #64748b;">No artifacts generated yet. Run the test to create video, screenshots, and trace files.</p>' : 
+                          session.artifacts.map(artifact => `
+                            <a href="/artifacts/${artifact.storage_key}" class="btn btn-secondary btn-small" target="_blank">
+                                ${artifact.type === 'test' ? '📄' : 
+                                  artifact.type === 'video' ? '🎥' : 
+                                  artifact.type === 'screenshot' ? '📸' : 
+                                  artifact.type === 'trace' ? '🔍' : '📁'} 
+                                ${artifact.type}
+                            </a>
+                          `).join('')}
+                    </div>
+                `;
+
+                // Show events timeline
+                const eventsHtml = session.events.map(event => {
+                    const eventData = typeof event.metadata === 'string' ? JSON.parse(event.metadata) : event;
+                    return `
+                        <div class="event event-${event.type}">
+                            <div class="event-type">${event.type.toUpperCase()}</div>
+                            <div class="event-details">
+                                ${event.type === 'click' ? `Clicked: ${eventData.element?.text || eventData.selector}` :
+                                  event.type === 'input' ? `Typed: "${event.value}" into ${eventData.element?.text || eventData.selector}` :
+                                  event.type === 'select' ? `Selected: "${eventData.selectedText || event.value}"` :
+                                  event.type === 'navigation' ? `Navigated to: ${eventData.to || event.url}` :
+                                  `${event.type} on ${eventData.selector || 'page'}`}
+                                <br>
+                                <small>${new Date(event.timestamp).toLocaleTimeString()}</small>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('session-events').innerHTML = eventsHtml || '<p>No events recorded.</p>';
+                
+                document.getElementById('session-modal').classList.add('active');
+            } catch (error) {
+                console.error('Failed to load session:', error);
+                alert('Failed to load session details');
+            }
+        }
+
+        function closeSessionModal() {
+            document.getElementById('session-modal').classList.remove('active');
+            currentSession = null;
+        }
+
+        // Generate test
+        async function generateTest() {
+            if (!currentSession) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentSession}/generate-test`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${currentSession}.spec.js`;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    throw new Error('Failed to generate test');
+                }
+            } catch (error) {
+                console.error('Failed to generate test:', error);
+                alert('Failed to generate test');
+            }
+        }
+
+        // Run test
+        async function runTest() {
+            if (!currentSession) return;
+            
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = '🎬 Generating...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentSession}/run-test`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                if (response.ok) {
+                    alert('🎉 Video and screenshots generated successfully!');
+                    // Reload session to show new artifacts
+                    viewSession(currentSession);
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Generation failed');
+                }
+            } catch (error) {
+                console.error('Failed to generate artifacts:', error);
+                alert('Failed to generate video/screenshots: ' + error.message);
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // Project creation
+        function showCreateProject() {
+            document.getElementById('create-project-modal').classList.add('active');
+        }
+
+        function closeCreateProject() {
+            document.getElementById('create-project-modal').classList.remove('active');
+            document.getElementById('create-project-form').reset();
+        }
+
+        document.getElementById('create-project-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const projectData = {
+                name: formData.get('name'),
+                allowedOrigins: formData.get('allowedOrigins')
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(projectData)
+                });
+                
+                if (response.ok) {
+                    closeCreateProject();
+                    loadProjects();
+                    alert('Project created successfully!');
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create project');
+                }
+            } catch (error) {
+                console.error('Failed to create project:', error);
+                alert('Failed to create project: ' + error.message);
+            }
+        });
+
+        // Event listeners
+        document.getElementById('project-filter').addEventListener('change', loadSessions);
+
+        // Initialize
+        loadOverview();
+    </script>
+</body>
+</html>
